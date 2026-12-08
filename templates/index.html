@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bug Bounty Recon Toolkit</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>🔍 Bug Bounty Recon Toolkit <small>v1</small></h1>
+  <p class="warning"><strong>Defensive / legal use only.</strong> Only run recon against
+  targets <strong>you own</strong> or have <strong>written permission</strong> to test
+  (for example a bug bounty scope listing the domain). Everything here is passive:
+  DNS lookups, TCP connects to common ports, HTTP headers, and the public Wayback
+  Machine API. No exploitation, no vulnerability probing.</p>
+
+  {% if message %}<p class="message">{{ message }}</p>{% endif %}
+
+  <form action="{{ url_for('do_run') }}" method="post" class="card">
+    <label>Target domain (your own / in-scope)</label>
+    <input type="text" name="target" placeholder="example.com" required>
+    <button type="submit">Run recon</button>
+    <small>Subdomains (wordlist) · common ports · tech fingerprint · Wayback URLs.</small>
+  </form>
+
+  {% if runs %}
+  <section class="card">
+    <h2>Recent recon runs</h2>
+    <table>
+      <tr><th>Run</th><th>Target</th><th>When</th><th>Subdomains</th><th>Open ports</th><th>Wayback URLs</th><th>Report</th></tr>
+      {% for r in runs %}
+      <tr>
+        <td><a href="{{ url_for('run_detail', run_id=r.id) }}">#{{ r.id }}</a></td>
+        <td>{{ r.target }}</td>
+        <td>{{ r.checked_at }}</td>
+        <td>{{ r.subdomains|length }}</td>
+        <td>{{ r.open_ports|length }}</td>
+        <td>{{ r.wayback_urls|length }}</td>
+        <td><a href="{{ url_for('report', run_id=r.id) }}">.md</a></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+  {% else %}
+  <p>No runs yet. Try the demo target: <code>example.com</code></p>
+  {% endif %}
+
+  <footer class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="Signature — KADIM Mohamed"><p>BY: KADIM Mohamed</p></footer>
+</main>
+</body>
+</html>

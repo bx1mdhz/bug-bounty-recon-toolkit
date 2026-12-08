@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recon run #{{ run.id }} — {{ target.target }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>Recon — {{ target.target }} <small>run #{{ run.id }} · {{ run.checked_at }}</small></h1>
+  <p><a href="{{ url_for('index') }}">← Back to dashboard</a> ·
+     <a href="{{ url_for('report', run_id=run.id) }}">Download Markdown report</a></p>
+
+  <section class="card">
+    <h2>Subdomains ({{ run.subdomains|length }})</h2>
+    {% if run.subdomains %}
+    <ul>{% for s in run.subdomains %}<li>{{ s.subdomain }} <small>({{ s.ips|join(', ') }})</small></li>{% endfor %}</ul>
+    {% else %}<p>None found from the bundled wordlist.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Open ports ({{ run.open_ports|length }})</h2>
+    {% if run.open_ports %}
+    <ul>{% for p in run.open_ports %}<li>{{ p.port }}/{{ p.service }} — open</li>{% endfor %}</ul>
+    {% else %}<p>No common ports open.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Tech-stack fingerprint</h2>
+    {% if run.fingerprint.error %}
+    <p>Could not fetch the site: {{ run.fingerprint.error }}</p>
+    {% else %}
+    <p>URL: {{ run.fingerprint.url }} · HTTP {{ run.fingerprint.status_code }}</p>
+    <p>Server: {{ run.fingerprint.server or 'not disclosed' }}</p>
+    <p>X-Powered-By: {{ run.fingerprint.powered_by or 'not disclosed' }}</p>
+    <p>Technologies: {{ run.fingerprint.tech|join(', ') or 'none detected' }}</p>
+    <p>Cookies: {{ run.fingerprint.cookies|join(', ') or 'none' }}</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Wayback Machine URLs ({{ run.wayback_urls|length }})</h2>
+    {% if run.wayback_urls %}
+    <ul>{% for u in run.wayback_urls[:50] %}<li><small>{{ u }}</small></li>{% endfor %}</ul>
+    {% if run.wayback_urls|length > 50 %}<p>…and {{ run.wayback_urls|length - 50 }} more (see the Markdown report).</p>{% endif %}
+    {% else %}<p>None found (or the Wayback Machine was unreachable).</p>{% endif %}
+  </section>
+
+  <footer class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="Signature — KADIM Mohamed"><p>BY: KADIM Mohamed</p></footer>
+</main>
+</body>
+</html>
